@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>The Grammar Chef</title>
+    <style>
+        body { font-family: 'Courier New', monospace; background: #2d3436; color: white; display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+        
+        .header { width: 100%; max-width: 600px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; color: #dfe6e9; }
+        
+        /* Logo & Title Styling */
+        .brand { display: flex; align-items: center; font-size: 24px; font-weight: bold; }
+        .logo { height: 60px; margin-right: 15px; border-radius: 5px; }
+
+        .game-window { width: 100%; max-width: 600px; background: #1e272e; border: 4px solid #fff; padding: 20px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        
+        .scene { display: flex; align-items: center; border-bottom: 2px dashed #555; padding-bottom: 20px; margin-bottom: 20px; }
+        .avatar { font-size: 70px; margin-right: 20px; animation: float 3s ease-in-out infinite; }
+        .speech-bubble { background: white; color: black; padding: 20px; border-radius: 15px; position: relative; font-family: 'Segoe UI', sans-serif; font-size: 18px; line-height: 1.5; width: 100%; }
+        .speech-bubble:after { content: ''; position: absolute; left: -10px; top: 30px; border: 10px solid transparent; border-right-color: white; }
+        .highlight { color: #d63031; font-weight: bold; background: #fab1a0; padding: 0 4px; border-radius: 4px; }
+        
+        .plate-area { background: #636e72; padding: 15px; border-radius: 50%; width: 150px; height: 150px; margin: 0 auto 20px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; border: 6px solid #b2bec3; position: relative; }
+        .food-on-plate { font-size: 32px; cursor: pointer; animation: pop 0.2s; margin: 2px; user-select: none; }
+        .plate-label { position: absolute; bottom: -25px; width: 100%; text-align: center; color: #aaa; font-size: 12px; }
+
+        .pantry-label { text-align: left; color: #fab1a0; font-weight: bold; margin-bottom: 5px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+        .pantry { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+        .ingredient { background: #0984e3; border: none; color: white; padding: 12px 5px; cursor: pointer; border-radius: 6px; font-size: 14px; transition: transform 0.1s; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .ingredient span { font-size: 20px; }
+        .ingredient:hover { background: #74b9ff; transform: translateY(-2px); }
+        
+        .controls { display: flex; gap: 10px; }
+        .btn { flex: 1; padding: 15px; border: none; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; text-transform: uppercase; }
+        .serve-btn { background: #e1b12c; color: black; }
+        .reset-btn { background: #d63031; color: white; max-width: 100px; }
+        
+        .feedback { text-align: center; margin-top: 20px; font-weight: bold; min-height: 24px; font-size: 16px; padding: 10px; border-radius: 4px; }
+        .win { background: #00b894; color: white; }
+        .lose { background: #d63031; color: white; }
+
+        /* Footer Styling */
+        .footer { margin-top: 30px; font-size: 11px; color: #636e72; text-align: center; font-family: 'Segoe UI', sans-serif; }
+
+        @keyframes pop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="brand">
+        <img src="logo.png" alt="Logo" class="logo">
+        GRAMMAR CHEF
+    </div>
+    <div id="level-indicator">Level 1 of 3</div>
+</div>
+
+<div class="game-window">
+    <div class="scene">
+        <div class="avatar" id="face">🧑‍🍳</div>
+        <div class="speech-bubble" id="order-text">Loading order...</div>
+    </div>
+
+    <div class="plate-area" id="plate">
+        <div class="plate-label">Click items to remove</div>
+    </div>
+
+    <div class="pantry-label">Countable (Numbers)</div>
+    <div class="pantry">
+        <button class="ingredient" onclick="add('🍎', 'apple')"><span>🍎</span>Apple</button>
+        <button class="ingredient" onclick="add('🥚', 'egg')"><span>🥚</span>Egg</button>
+        <button class="ingredient" onclick="add('🌭', 'sausage')"><span>🌭</span>Sausage</button>
+        <button class="ingredient" onclick="add('🍪', 'cookie')"><span>🍪</span>Cookie</button>
+        <button class="ingredient" onclick="add('🥞', 'pancake')"><span>🥞</span>Pancake</button>
+        <button class="ingredient" onclick="add('🍔', 'burger')"><span>🍔</span>Burger</button>
+        <button class="ingredient" onclick="add('🥕', 'carrot')"><span>🥕</span>Carrot</button>
+        <button class="ingredient" onclick="add('🥪', 'sandwich')"><span>🥪</span>Sandwich</button>
+    </div>
+
+    <div class="pantry-label">Uncountable (Some/Much)</div>
+    <div class="pantry">
+        <button class="ingredient" onclick="add('🍚', 'rice')"><span>🍚</span>Rice</button>
+        <button class="ingredient" onclick="add('🥛', 'milk')"><span>🥛</span>Milk</button>
+        <button class="ingredient" onclick="add('🍝', 'pasta')"><span>🍝</span>Pasta</button>
+        <button class="ingredient" onclick="add('🥣', 'soup')"><span>🥣</span>Soup</button>
+        <button class="ingredient" onclick="add('☕', 'coffee')"><span>☕</span>Coffee</button>
+        <button class="ingredient" onclick="add('🧀', 'cheese')"><span>🧀</span>Cheese</button>
+        <button class="ingredient" onclick="add('🍞', 'bread')"><span>🍞</span>Bread</button>
+        <button class="ingredient" onclick="add('🧂', 'salt')"><span>🧂</span>Salt</button>
+    </div>
+
+    <div class="controls">
+        <button class="btn reset-btn" onclick="resetPlate()">Clear</button>
+        <button class="btn serve-btn" id="action-btn" onclick="serve()">SERVE ORDER</button>
+    </div>
+    
+    <div class="feedback" id="result"></div>
+</div>
+
+<div class="footer">
+    ✨✍️ Created by Panagiotis Domvros, English and Drama Teacher, All Rights Reserved ✍️✨
+</div>
+
+<script>
+    const levels = [
+        { id: 1, text: "Hello! I am very hungry. I would like <span class='highlight'>two burgers</span>, <span class='highlight'>an apple</span>, and <span class='highlight'>some pasta</span>, please.", requirements: { 'burger': 2, 'apple': 1, 'pasta': 'some' }, forbidden: [] },
+        { id: 2, text: "Good morning. I need energy! Give me <span class='highlight'>three eggs</span>, <span class='highlight'>some coffee</span>, and <span class='highlight'>some bread</span>. Do not give me any milk!", requirements: { 'egg': 3, 'coffee': 'some', 'bread': 'some' }, forbidden: ['milk'] },
+        { id: 3, text: "It is cheat day! I want <span class='highlight'>some cheese</span>, <span class='highlight'>some rice</span>, <span class='highlight'>a sausage</span>, and <span class='highlight'>two cookies</span>. No soup and no carrots!", requirements: { 'cheese': 'some', 'rice': 'some', 'sausage': 1, 'cookie': 2 }, forbidden: ['soup', 'carrot'] }
+    ];
+
+    let currentLevelIdx = 0, plateContents = [], isLevelComplete = false;
+
+    function initLevel() {
+        const level = levels[currentLevelIdx];
+        document.getElementById('level-indicator').innerText = `Level ${level.id} of ${levels.length}`;
+        document.getElementById('order-text').innerHTML = level.text;
+        document.getElementById('result').innerText = "";
+        document.getElementById('result').className = "feedback";
+        document.getElementById('face').innerText = "🧑‍🍳";
+        const btn = document.getElementById('action-btn');
+        btn.innerText = "SERVE ORDER";
+        btn.onclick = serve;
+        btn.style.background = "#e1b12c";
+        resetPlate();
+        isLevelComplete = false;
+    }
+
+    function add(emoji, name) {
+        if(isLevelComplete || plateContents.length >= 8) return;
+        plateContents.push({emoji, name});
+        renderPlate();
+    }
+
+    function remove(index) {
+        if(isLevelComplete) return;
+        plateContents.splice(index, 1);
+        renderPlate();
+    }
+
+    function resetPlate() {
+        plateContents = [];
+        renderPlate();
+    }
+
+    function renderPlate() {
+        const plate = document.getElementById('plate');
+        plate.innerHTML = '<div class="plate-label">Click items to remove</div>';
+        plateContents.forEach((item, i) => {
+            let s = document.createElement('span');
+            s.className = 'food-on-plate';
+            s.innerText = item.emoji;
+            s.onclick = () => remove(i);
+            plate.appendChild(s);
+        });
+    }
+
+    function serve() {
+        if(isLevelComplete) { nextLevel(); return; }
+        const level = levels[currentLevelIdx];
+        const counts = {};
+        plateContents.forEach(i => counts[i.name] = (counts[i.name]||0) + 1);
+        let errors = [];
+
+        for (const [item, reqAmount] of Object.entries(level.requirements)) {
+            const currentAmount = counts[item] || 0;
+            if (reqAmount === 'some') {
+                if (currentAmount < 1) errors.push(`I asked for some ${item}, but I don't see any!`);
+            } else {
+                if (currentAmount < reqAmount) errors.push(`I wanted ${reqAmount} ${item}(s), but you only gave me ${currentAmount}.`);
+                else if (currentAmount > reqAmount) errors.push(`Too many ${item}(s)! I only wanted ${reqAmount}.`);
+            }
+        }
+        level.forbidden.forEach(item => { if (counts[item] > 0) errors.push(`Yuck! I said NO ${item}!`); });
+
+        const resBox = document.getElementById('result');
+        if (errors.length === 0) {
+            resBox.innerText = "Perfect! Delicious! Click here for the next customer.";
+            resBox.className = "feedback win";
+            document.getElementById('face').innerText = "😋";
+            isLevelComplete = true;
+            const btn = document.getElementById('action-btn');
+            btn.innerText = "NEXT CUSTOMER ➡️";
+            btn.style.background = "#00b894";
+            btn.onclick = nextLevel;
+        } else {
+            resBox.innerText = errors[0];
+            resBox.className = "feedback lose";
+            document.getElementById('face').innerText = "😠";
+        }
+    }
+
+    function nextLevel() {
+        currentLevelIdx++;
+        if (currentLevelIdx >= levels.length) {
+            document.querySelector('.game-window').innerHTML = `
+                <div style="text-align:center; padding:40px;">
+                    <div style="font-size:80px;">🏆</div>
+                    <h2>You are a Master Chef!</h2>
+                    <p>You completed all orders correctly.</p>
+                    <button class="btn serve-btn" onclick="location.reload()">Play Again</button>
+                </div>
+            `;
+        } else {
+            initLevel();
+        }
+    }
+    initLevel();
+</script>
+</body>
+</html>
